@@ -1,0 +1,213 @@
+Position Based Model:
+
+Mode 1:
+Generated 2552 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8100
+NDCG improvement:           -0.1073
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      -0.0767
+Tau improvement:            -0.6439
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.4667
+Pairwise improvement:       -0.3137
+
+Mode 2:
+Generated 2165 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8333
+NDCG improvement:           -0.0840
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      -0.0585
+Tau improvement:            -0.6257
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.4706
+Pairwise improvement:       -0.3098
+
+Mode 3:
+Generated 920 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8172
+NDCG improvement:           -0.1001
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      -0.1017
+Tau improvement:            -0.6689
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.4549
+Pairwise improvement:       -0.3255
+
+Mode 4:
+Generated 1246 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8834
+NDCG improvement:           -0.0339
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      0.0237
+Tau improvement:            -0.5435
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.5137
+Pairwise improvement:       -0.2667
+
+Mode 5:
+Generated 1984 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8826
+NDCG improvement:           -0.0348
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      0.2376
+Tau improvement:            -0.3295
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.6118
+Pairwise improvement:       -0.1686
+
+Cascade Model:
+
+Mode 1:
+Generated 1463 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8703
+NDCG improvement:           -0.0470
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      0.0143
+Tau improvement:            -0.5529
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.5137
+Pairwise improvement:       -0.2667
+
+Mode 2:
+
+Generated 1463 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8703
+NDCG improvement:           -0.0470
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      0.0143
+Tau improvement:            -0.5529
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.5137
+Pairwise improvement:       -0.2667
+
+Mode 3:
+
+Generated 0 pairwise preferences.
+
+Mode 4:
+
+Generated 998 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8703
+NDCG improvement:           -0.0470
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      0.0143
+Tau improvement:            -0.5529
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.5137
+Pairwise improvement:       -0.2667
+
+Mode 5:
+
+Generated 2000 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8687
+NDCG improvement:           -0.0486
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      0.0929
+Tau improvement:            -0.4743
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.5490
+Pairwise improvement:       -0.2314
+
+DCM Model:
+
+Mode 1:
+
+Generated 3414 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8002
+NDCG improvement:           -0.1171
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      -0.2043
+Tau improvement:            -0.7715
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.4000
+Pairwise improvement:       -0.3804
+
+Mode 2:
+
+Generated 2603 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.7943
+NDCG improvement:           -0.1230
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      -0.1705
+Tau improvement:            -0.7376
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.4157
+Pairwise improvement:       -0.3647
+
+Mode 3:
+
+Generated 1467 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.7811
+NDCG improvement:           -0.1362
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      -0.1885
+Tau improvement:            -0.7557
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.4039
+Pairwise improvement:       -0.3765
+
+Mode 4:
+
+Generated 1552 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8694
+NDCG improvement:           -0.0479
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      -0.0009
+Tau improvement:            -0.5681
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.5059
+Pairwise improvement:       -0.2745
+
+Mode 5:
+
+Generated 2592 pairwise preferences.
+
+--- Test-set comparison ---
+Baseline NDCG:              0.9173
+RankSVM NDCG:               0.8806
+NDCG improvement:           -0.0367
+Baseline Kendall's tau:     0.5672
+RankSVM Kendall's tau:      0.1852
+Tau improvement:            -0.3819
+Baseline pairwise accuracy: 0.7804
+RankSVM pairwise accuracy:  0.5804
+Pairwise improvement:       -0.2000

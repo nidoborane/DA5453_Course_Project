@@ -1,0 +1,393 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{subcaption}
+\usepackage[a4paper, total={6in, 8in}, margin=1.25in]{geometry}
+\usepackage{listings}
+\usepackage{url}
+\lstset{literate=
+    {*}{{\textasteriskcentered}}1
+    {°}{{\degree}}1
+    {θ}{{$\theta$}}1
+}
+\lstset{breaklines=true}
+\lstset{
+    language=Python,
+    frame=single
+}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{gensymb}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{DA5453 Course Project}
+\fancyhead[R]{November 2026}
+\fancyfoot[R]{\thepage}
+
+\title{Foundations of Machine Learning - Assignment 3}
+\author{Varun Bhat}
+
+\begin{document}
+\section{Introduction}
+
+\section{Experimental Setup}
+
+\subsection{MetaSearch Engine}
+
+The experiments were conducted using a metasearch engine that combines
+search results from Google and DuckDuckGo. The objective is to aggregate
+results from multiple search engines into a unified list, which serves
+as the input to the subsequent click simulation and learning-to-rank
+pipeline.
+\\ \\ 
+Search results are retrieved using the SerpApi service, which provides
+programmatic access to search engine results. For each query, the
+MetaSearch engine retrieves the top seven results from both Google and
+DuckDuckGo.
+\\ \\
+Since the same webpage may appear in the results returned by both
+search engines, URLs are canonicalised before merging. This ensures
+that different representations of the same URL are treated as a single
+document. The final collection of documents is obtained by taking the
+union of the two result sets.
+\\ \\
+The merged results are then interwoven to construct the final ranked
+list. This allows results from both search engines to appear throughout
+the list rather than placing all results from one engine before those
+from the other. Each document retains its original ranking information
+from both search engines, along with its URL and title, wherever
+available.
+
+\subsection{Query and Document Dataset}
+
+A collection of 20 queries was used for the experiments. Each query
+was submitted to the MetaSearch engine, producing a merged list of
+search results.
+\\ \\
+The resulting dataset consists of query-document pairs, where each
+document represents a unique webpage returned by at least one of the
+search engines. Documents are assigned unique identifiers within each
+query, denoted by $D_1,D_2,\ldots,D_n$, according to their positions
+in the merged result list.
+\\ \\
+For every document, the dataset stores its URL, title, and original
+ranking positions in Google and DuckDuckGo. These attributes are used
+to construct document features for the learning-to-rank model.
+
+\subsection{Ground-Truth Rankings}
+
+To evaluate the quality of the rankings produced by the proposed
+approach, a ground-truth ranking was constructed for each query.
+The documents retrieved by the MetaSearch engine were evaluated for
+their relevance to the corresponding query using a Large Language
+Model (LLM).
+\\ \\
+For each query, the retrieved documents were assigned relevance
+ranks, with rank 1 representing the most relevant document. These
+rankings serve as the reference against which the rankings obtained
+from simulated clickthrough data are evaluated.
+\\ \\
+The ground-truth rankings are used exclusively for evaluation and
+are not provided directly to the learning-to-rank model during
+training. Instead, the model learns from preferences extracted
+from simulated user interactions.
+
+\subsection{Document Feature Representation}
+
+Each document is represented by a numerical feature vector capturing
+its search engine rankings, textual relevance, and URL characteristics.
+A total of 17 features are extracted for each query-document pair.
+
+\paragraph{Search engine ranking features.}
+
+For each search engine, four features are extracted based on the
+document's original position in its result list. The normalized
+ranking feature is defined as
+
+\[
+f_{\mathrm{rank}}(d) =
+\begin{cases}
+\max\left(0,\frac{100-r_d}{100}\right), & \text{if present},\\
+0, & \text{otherwise},
+\end{cases}
+\]
+\\
+where $r_d$ denotes the document's rank in the search engine.
+Three binary features indicate whether the document appears at
+rank 1, within the top 10, or within the top 50 results.
+\\ \\
+Additionally, three aggregate features count the number of search
+engines in which the document appears at rank 1, within the top 10,
+and within the top 50, respectively.
+
+\paragraph{Content-based features.}
+
+Three features capture the textual relationship between the query
+and the document. TF-IDF representations are constructed for the
+query, the URL path, and the document title. Cosine similarity
+is then calculated between the query and the URL path, and between
+the query and the title:
+
+\[
+f_{\mathrm{URL}}(q,d)
+= \cos\bigl(\mathrm{TFIDF}(q),\mathrm{TFIDF}(u_d)\bigr),
+\]
+\[
+f_{\mathrm{title}}(q,d)
+= \cos\bigl(\mathrm{TFIDF}(q),\mathrm{TFIDF}(t_d)\bigr),
+\]
+\\
+where $u_d$ and $t_d$ denote the URL path and title of document
+$d$, respectively. An additional binary feature indicates whether
+the main domain name appears in the query.
+
+\paragraph{URL-based features.}
+
+Three heuristic features capture additional URL characteristics:
+the normalized URL length, an indicator for whether the URL or
+title contains the word ``home'', and an indicator for whether
+the URL contains a tilde.
+\\ \\
+The resulting feature vector is
+\[
+\mathbf{x}_{q,d} =
+\begin{bmatrix}
+f_1(q,d) & f_2(q,d) & \cdots & f_{17}(q,d)
+\end{bmatrix}^{T}.
+\]
+\\
+These features provide the document representation used by the
+RankSVM model to learn preferences between pairs of documents.
+
+\subsection{Click Simulation}
+
+Clickthrough data was simulated for each query using three different
+click models: the Position-Based Model (PBM), the Cascade Model,
+and the Dependent Click Model (DCM). In all three models, the
+probability of clicking a document depends on its attractiveness,
+which is determined by its ground-truth relevance rank:
+
+\[
+a_i = \exp\left(-0.5(r_i-1)\right),
+\]
+where $r_i$ denotes the relevance rank of document $i$.
+
+\paragraph{Position-Based Model (PBM).}
+
+The PBM assumes that the probability of examining a document
+depends on its position in the displayed list. The click
+probability is given by
+
+\[
+P(C_i=1)=\gamma_i a_i,
+\]
+where $\gamma_i$ is the examination probability at position $i$.
+The examination probabilities decrease with position, introducing
+position bias into the simulated interactions. Clicks are generated
+independently for each result.
+
+\paragraph{Cascade Model.}
+
+The Cascade Model assumes that users examine results sequentially
+from top to bottom and stop browsing after their first click.
+A document is clicked with probability equal to its attractiveness.
+If it is not clicked, the user proceeds to the next result.
+Consequently, each session can contain at most one click.
+
+\paragraph{Dependent Click Model (DCM).}
+
+The DCM also assumes sequential examination, but allows users to
+continue browsing after clicking a result. After a click, the user
+continues with a fixed probability of 0.5 and otherwise stops.
+If a result is not clicked, the user proceeds to the next result.
+This allows multiple clicks within a session while modelling
+the dependence between successive examinations.
+\\ 
+For each click model, 100 sessions were simulated per query.
+The resulting click logs were used to extract pairwise preferences
+between documents.
+
+\subsection{Preference Extraction}
+
+Five strategies were considered for extracting pairwise preferences
+from simulated user sessions. Each strategy uses the observed clicks
+to infer preferences between documents.
+
+\begin{enumerate}
+    \item \textbf{Mode 1:} A clicked document is preferred over
+    every unclicked document appearing above it.
+
+    \item \textbf{Mode 2:} Only the last clicked document is preferred
+    over unclicked documents appearing above it.
+
+    \item \textbf{Mode 3:} A later-clicked document is preferred over
+    previously clicked documents.
+
+    \item \textbf{Mode 4:} A clicked document is preferred over its
+    immediately preceding unclicked document.
+
+    \item \textbf{Mode 5:} A clicked document is preferred over its
+    immediately succeeding unclicked document.
+\end{enumerate}
+
+Each click model was evaluated using all five preference extraction
+strategies. The resulting preferences were used independently
+to train the RankSVM model.
+
+\section{Results and Discussion}
+
+\subsection{Comparison of Preference Extraction Strategies}
+
+The number of pairwise preferences generated by each strategy
+varied across the three click models. Table~\ref{tab:preferences}
+summarizes these counts.
+
+\begin{table}[H]
+\centering
+\caption{Number of pairwise preferences generated by each
+click model and preference extraction mode.}
+\label{tab:preferences}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Click Model} & \textbf{Mode 1} & \textbf{Mode 2}
+& \textbf{Mode 3} & \textbf{Mode 4} & \textbf{Mode 5} \\
+\midrule
+PBM     & 2544 & 2152 & 877  & 1223 & 1921 \\
+Cascade & 1354 & 1354 & 0    & 969  & 2000 \\
+DCM     & 3432 & 2655 & 1486 & 1566 & 2597 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent The number of preferences generated depends on the click behaviour assumed by each model. DCM generates more preferences than the
+other models in several modes because it allows users to continue
+examining results after clicking. In contrast, Cascade produces
+at most one click per session, resulting in no preferences for
+Mode 3, which requires multiple clicks to construct comparisons.
+\\ \\
+The number of generated preferences alone does not determine
+their usefulness for learning. This is examined further through
+the ranking performance of the trained models.
+
+\subsection{RankSVM Ranking Performance}
+
+A linear RankSVM model was trained separately using the preferences
+generated by each combination of click model and extraction mode.
+The query set was divided into training and testing sets using
+an 80:20 split, with 16 queries used for training and four held
+out for testing. The same split was used across all experiments.
+\\
+The model was evaluated using NDCG, Kendall's tau, and pairwise
+accuracy. The original MetaSearch ordering was used as the baseline.
+
+\begin{table}[H]
+\centering
+\caption{RankSVM ranking performance across click models and
+preference extraction strategies.}
+\label{tab:ranksvm}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Click Model} & \textbf{Mode} & \textbf{Preferences}
+& \textbf{NDCG} & \textbf{Kendall's $\tau$}
+& \textbf{Pairwise Accuracy} \\
+\midrule
+\multirow{5}{*}{PBM}
+& 1 & 2544 & 0.8048 & -0.1613 & 0.4314 \\
+& 2 & 2152 & 0.8080 & -0.1490 & 0.4353 \\
+& 3 & 877  & 0.7996 & -0.1652 & 0.4196 \\
+& 4 & 1223 & 0.8629 & -0.0206 & 0.4902 \\
+& 5 & 1921 & \textbf{0.9048} & \textbf{0.3788}
+& \textbf{0.6824} \\
+\midrule
+\multirow{5}{*}{Cascade}
+& 1 & 1354 & 0.8672 & 0.0067 & 0.5098 \\
+& 2 & 1354 & 0.8672 & 0.0067 & 0.5098 \\
+& 3 & 0 & -- & -- & -- \\
+& 4 & 969 & 0.8672 & 0.0067 & 0.5098 \\
+& 5 & 2000 & 0.8718 & 0.1331 & 0.5686 \\
+\midrule
+\multirow{5}{*}{DCM}
+& 1 & 3432 & 0.8355 & -0.0876 & 0.4549 \\
+& 2 & 2655 & 0.8295 & -0.0841 & 0.4549 \\
+& 3 & 1486 & 0.8043 & -0.1343 & 0.4314 \\
+& 4 & 1566 & 0.8834 & 0.0248 & 0.5137 \\
+& 5 & 2597 & 0.8978 & 0.3129 & 0.6471 \\
+\midrule
+\multicolumn{2}{l}{\textbf{Baseline}}
+& -- & 0.9173 & 0.5672 & 0.7804 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison of Click Models}
+
+The results show that the choice of click model has a considerable
+effect on the ranking performance obtained from RankSVM.
+Across all three click models, Mode 5 achieves the best ranking
+performance.
+\\ \\ 
+For PBM, Mode 5 obtains an NDCG of 0.9048, Kendall's tau of
+0.3788, and pairwise accuracy of 0.6824. This is the best
+overall configuration among the experiments. DCM with Mode 5
+achieves the second-best performance, with an NDCG of 0.8978,
+Kendall's tau of 0.3129, and pairwise accuracy of 0.6471.
+Cascade with Mode 5 obtains an NDCG of 0.8718, Kendall's tau
+of 0.1331, and pairwise accuracy of 0.5686.
+\\ \\ 
+The results suggest that comparing a clicked document with its
+immediately succeeding unclicked document produces more useful
+preferences than the other extraction strategies in this setup.
+This pattern is observed across all three click models.
+\\ \\ 
+The Cascade Model produces identical ranking metrics for Modes
+1, 2, and 4, despite generating different numbers of preferences
+for Mode 4. Additionally, Modes 1 and 2 generate the same number
+of preferences because each session contains at most one click.
+Mode 3 produces no preferences under Cascade, since it requires
+at least two clicks in a session.
+\\ \\ 
+For DCM, Modes 1 and 2 generate a relatively large number of
+preferences but achieve lower ranking performance than Modes
+4 and 5. In particular, Mode 1 generates 3432 preferences,
+the largest number among all configurations, but obtains an
+NDCG of only 0.8355. This indicates that a larger number of
+pairwise comparisons does not necessarily translate into better
+ranking performance.
+
+\subsection{Position Bias analysis}
+
+\subsection{Overall Discussion}
+
+The original MetaSearch ordering achieves an NDCG of 0.9173,
+Kendall's tau of 0.5672, and pairwise accuracy of 0.7804.
+Although the best RankSVM configuration, PBM with Mode 5,
+approaches the baseline NDCG, it does not outperform the
+original ordering on any of the three evaluation metrics.
+\\ \\ 
+Among the click models considered, PBM performs best with Mode 5,
+followed closely by DCM with the same extraction strategy.
+Cascade generally produces weaker rankings, which may be related
+to its assumption that users stop browsing after their first click.
+Allowing multiple clicks, as in PBM and DCM, can provide additional
+information for constructing pairwise preferences.
+\\ \\ 
+Overall, the experiments indicate that the preference extraction
+strategy has a substantial influence on the quality of the learned
+rankings. The results also demonstrate that the quantity of
+extracted preferences is not necessarily indicative of their
+quality. In particular, Mode 5 consistently achieves the best
+performance despite not generating the largest number of
+preferences.
+
+\section{Conclusion}
+
+\end{document}
