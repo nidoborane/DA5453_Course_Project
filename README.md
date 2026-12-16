@@ -115,4 +115,4 @@ This project explores the intersection of information retrieval, feature enginee
 
 ---
 
-**Course Project — DA5453**
+**Course Project for DA5453 (Learning from Human Preferences)**
